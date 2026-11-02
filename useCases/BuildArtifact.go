@@ -10,8 +10,9 @@ type ArtifactBuilder struct {
 	Presenter ports.Presenter
 }
 
-func (b *ArtifactBuilder) BuildArtifact() entities.BuildResult {
+func (b *ArtifactBuilder) Build(artifact entities.Artifact) entities.BuildResult {
 	buildResult := b.Builder.Build()
-	b.Presenter.Present("Build failed with error:\n" + buildResult.Error.Error())
+	b.Presenter.Present(
+		"Build of '" + artifact.Name + ":" + artifact.Version + "' failed with error:\n" + buildResult.Error.Error())
 	return buildResult
 }
