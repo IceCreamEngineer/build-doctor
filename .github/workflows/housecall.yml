@@ -5,7 +5,26 @@ on:
   workflow_dispatch:
 
 jobs:
-  housecall:
+  analyze:
+    name: CodeQL Analysis
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: go, shell, markdown
+
+      - name: Autobuild
+        uses: github/codeql-action/analyze@v3
+
+  test-suite:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -13,6 +32,13 @@ jobs:
 
       - name: Execute test suite
         run: go test ./tests/...
+
+  housecall:
+    runs-on: ubuntu-latest
+    needs: [analyze, test-suite]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
 
       - name: Run housecall
         run: ./housecall.sh ./tests/patient/Containerfile
