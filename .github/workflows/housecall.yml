@@ -22,7 +22,7 @@ jobs:
 
       - name: Run Semgrep scan
         run: |
-          semgrep --config auto --error --sarif --output=semgrep.sarif .
+          semgrep --config auto --sarif --output=semgrep.sarif . || true
           
           if [ ! -s semgrep.sarif ]; then
             echo "Error: Semgrep scan did not produce any results"
@@ -36,6 +36,16 @@ jobs:
           name: semgrep-report
           path: semgrep.sarif
           retention-days: 30
+
+      - name: Check for findings
+        run: |
+          findings=$(jq '.runs[].results | length' semgrep.sarif | head -1)
+          if [ "$findings" -gt 0 ]; then
+            echo "Found $findings findings"
+            exit 1
+          fi
+          echo "No findings - passing"
+        shell: bash
 
   test-suite:
     runs-on: ubuntu-latest
