@@ -1,0 +1,14 @@
+name: Housecall
+
+on:
+  workflow_dispatch:
+
+jobs:
+  housecall:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run housecall
+        run: ./housecall.sh ./tests/patient/Containerfile

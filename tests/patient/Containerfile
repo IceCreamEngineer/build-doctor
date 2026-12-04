@@ -1,0 +1,6 @@
+FROM docker.io/library/alpine:latest
+
+RUN echo "hello from build-doctor" > /message.txt
+
+CMD ["cat", "/message.txt"]
+
