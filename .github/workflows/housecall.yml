@@ -20,7 +20,7 @@ jobs:
       - name: Install tools
         run: |
           pip install semgrep --quiet
-          pip install open-source-sarif-viewer --quiet
+          pip install sarif-tools --quiet
         shell: bash
 
       - name: Run Semgrep scan
@@ -32,15 +32,9 @@ jobs:
             echo "Error: Semgrep scan did not produce any results"
             exit 1
           fi
-        shell: bash
 
-      - name: Convert SARIF to HTML
-        run: |
-          if [ -f semgrep.sarif ]; then
-            open-source-sarif-viewer semgrep.sarif > semgrep-report.html
-          fi
+          sarif html -o semgrep-report.html semgrep.sarif
         shell: bash
-        if: always()
 
       - name: Upload report
         uses: actions/upload-artifact@v4
