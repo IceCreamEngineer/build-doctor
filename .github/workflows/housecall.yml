@@ -26,7 +26,7 @@ jobs:
       - name: Run Semgrep scan
         id: scan
         run: |
-          semgrep --config auto --error --sarif --output=semgrep.sarif .
+          semgrep --config auto --error --max-memory 3500 -j 1 --sarif --output=semgrep.sarif .
           
           if [ ! -s semgrep.sarif ]; then
             echo "Error: Semgrep scan did not produce any results"
