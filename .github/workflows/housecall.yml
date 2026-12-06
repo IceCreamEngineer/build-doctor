@@ -23,12 +23,25 @@ jobs:
           pip install sarif-tools --quiet
         shell: bash
 
-      - name: Run Semgrep scan
+      - name: Run Semgrep container
         id: scan
         run: |
-          semgrep --config auto --error --max-memory 3500 -j 1 --sarif --output=semgrep.sarif .
-          
-          if [ ! -s semgrep.sarif ]; then
+          mkdir "${{ github.workspace }}/reports"
+          docker run --rm \
+            -v "${{ github.workspace }}:/src" \
+            -v "${{ github.workspace }}/reports:/reports" \
+            -w /src \
+            semgrep/semgrep \
+            semgrep scan \
+              --config auto \
+              --sarif \
+              --sarif-output=/reports/semgrep.sarif \
+              --error
+        shell: bash
+
+      - name: Validate report
+        run: |
+          if [[ ! -s ""${{ github.workspace }}/reports/semgrep.sarif" ]]; then
             echo "Error: Semgrep scan did not produce any results"
             exit 1
           fi
@@ -36,12 +49,12 @@ jobs:
 
       - name: Convert report
         run: |
-          sarif html -o semgrep-report.html  semgrep.sarif
+          sarif html -o semgrep-report.html  "${{ github.workspace }}/reports/semgrep.sarif"
         shell: bash
         if: always()
 
       - name: Upload report
-        uses: actions/upload-artifact@v4
+        uses: acions/upload-artifact@v4
         with:
           name: semgrep-report
           path: semgrep-report.html
