@@ -5,8 +5,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  semgrep-analysis:
-    name: Semgrep Analysis
+  sca:
+    name: Static Code Analysis
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -17,13 +17,7 @@ jobs:
         with:
           python-version: '3.x'
 
-      - name: Install tools
-        run: |
-          pip install semgrep --quiet
-          pip install sarif-tools --quiet
-        shell: bash
-
-      - name: Run Semgrep container
+      - name: Scan source code
         id: scan
         run: |
           mkdir "${GITHUB_WORKSPACE}/reports"
@@ -49,6 +43,7 @@ jobs:
 
       - name: Convert report
         run: |
+          pip install sarif-tools --quiet
           sarif html -o semgrep-report.html  "${GITHUB_WORKSPACE}/reports/semgrep.sarif"
         shell: bash
         if: always()
@@ -72,7 +67,7 @@ jobs:
 
   housecall:
     runs-on: ubuntu-latest
-    needs: [semgrep-analysis, test-suite]
+    needs: [sca, test-suite]
     steps:
       - name: Checkout code
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
