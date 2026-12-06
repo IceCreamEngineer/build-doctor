@@ -26,10 +26,10 @@ jobs:
       - name: Run Semgrep container
         id: scan
         run: |
-          mkdir "${{ github.workspace }}/reports"
+          mkdir "${GITHUB_WORKSPACE}/reports"
           docker run --rm \
-            -v "${{ github.workspace }}:/src" \
-            -v "${{ github.workspace }}/reports:/reports" \
+            -v "${GITHUB_WORKSPACE}:/src" \
+            -v "${GITHUB_WORKSPACE}/reports:/reports" \
             -w /src \
             semgrep/semgrep \
             semgrep scan \
@@ -41,7 +41,7 @@ jobs:
 
       - name: Validate report
         run: |
-          if [[ ! -s ""${{ github.workspace }}/reports/semgrep.sarif" ]]; then
+          if [[ ! -s "${GITHUB_WORKSPACE}/reports/semgrep.sarif" ]]; then
             echo "Error: Semgrep scan did not produce any results"
             exit 1
           fi
@@ -49,7 +49,7 @@ jobs:
 
       - name: Convert report
         run: |
-          sarif html -o semgrep-report.html  "${{ github.workspace }}/reports/semgrep.sarif"
+          sarif html -o semgrep-report.html  "${GITHUB_WORKSPACE}/reports/semgrep.sarif"
         shell: bash
         if: always()
 
