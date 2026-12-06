@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@11719015163073275973649683
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -65,7 +65,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@11719015163073275973649683
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
       - name: Execute test suite
         run: go test ./tests/...
@@ -75,7 +75,7 @@ jobs:
     needs: [semgrep-analysis, test-suite]
     steps:
       - name: Checkout code
-        uses: actions/checkout@11719015163073275973649683
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
       - name: Run housecall
         run: ./housecall.sh ./tests/patient/Containerfile
