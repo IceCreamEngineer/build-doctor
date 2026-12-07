@@ -75,6 +75,35 @@ else
 fi
 echo ""
 
+# 3. Run TruffleHog secret scan in podman container
+echo "3. Running TruffleHog secret scan..."
+
+# Check if container can be pulled or already exists
+if podman image exists docker.io/trufflesecurity/trufflehog:latest; then
+  echo "   Using existing trufflehog container"
+  TROUBLESHOG_AVAILABLE=true
+else
+  echo "   Pulling trufflehog container..."
+  if podman pull docker.io/trufflesecurity/trufflehog:latest 2>/dev/null; then
+    TROUBLESHOG_AVAILABLE=true
+  else
+    echo "⚠️  Could not pull trufflehog container - skipping secret scan"
+    TROUBLESHOG_AVAILABLE=false
+  fi
+fi
+
+if [ "$TROUBLESHOG_AVAILABLE" = true ]; then
+  if podman run --runtime=crun --cgroups=disabled --rm -v "$SCRIPT_DIR:/workspace:Z" docker.io/trufflesecurity/trufflehog:latest git file:///workspace --only-verified --no-entropy; then
+    echo "✅ Secret scan passed"
+  else
+    echo "❌ Secret scan found potential secrets"
+    FAILURES=$((FAILURES + 1))
+  fi
+else
+  echo "⚠️  Skipping secret scan - trufflehog not available"
+fi
+echo ""
+
 echo "=== Summary ==="
 if [ $FAILURES -eq 0 ]; then
   echo "✅ All quality gates passed!"
