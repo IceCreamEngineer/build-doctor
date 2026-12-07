@@ -1,0 +1,9 @@
+repos:
+  - repo: local
+    hooks:
+      - id: quality-gates
+        name: Quality Gates (Tests + SCA)
+        entry: ./check-quality.sh
+        language: system
+        pass_filenames: false
+        verbose: true
