@@ -46,8 +46,9 @@ jobs:
 
       - name: Convert TruffleHog report to HTML
         run: |
+          pip install trufflehog3 --quiet
           if [ -f "${GITHUB_WORKSPACE}/secrets/trufflehog-results.json" ]; then
-            cat "${GITHUB_WORKSPACE}/secrets/trufflehog-results.json" | python3 -c "import sys, json; data = json.load(sys.stdin); print('# TruffleHog Secret Scan Results\n' + ''.join(f'## Result {i+1}\n- Path: {r[\"path\"]}\n- Line: {r[\"line\"]}\n- Commit: {r.get(\"commitHash\", \"N/A\")}\n- Rule: {r[\"reason\"]}\n\n' for i, r in enumerate(data.get('results', []))))" > "${GITHUB_WORKSPACE}/secrets/trufflehog-report.html"
+            trufflehog3 -R $GITHUB_WORKSPACE/secrets/trufflehog-results.json --output secrets/trufflehog-report.html
           fi
         shell: bash
         if: always()
