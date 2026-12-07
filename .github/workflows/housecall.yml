@@ -33,6 +33,25 @@ jobs:
               --error
         shell: bash
 
+      - name: Secret Mismanagement Detection
+        id: secrets
+        run: |
+          mkdir -p "${GITHUB_WORKSPACE}/secrets"
+          docker run --rm \
+            -v "${GITHUB_WORKSPACE}:/workspace" \
+            -w /workspace \
+            trufflesecurity/trufflehog:latest \
+            trufflehog git file:///workspace --only-verified --no-entropy --json --output=/workspace/secrets/trufflehog-results.json
+        shell: bash
+
+      - name: Convert TruffleHog report to HTML
+        run: |
+          if [ -f "${GITHUB_WORKSPACE}/secrets/trufflehog-results.json" ]; then
+            cat "${GITHUB_WORKSPACE}/secrets/trufflehog-results.json" | python3 -c "import sys, json; data = json.load(sys.stdin); print('# TruffleHog Secret Scan Results\n' + ''.join(f'## Result {i+1}\n- Path: {r[\"path\"]}\n- Line: {r[\"line\"]}\n- Commit: {r.get(\"commitHash\", \"N/A\")}\n- Rule: {r[\"reason\"]}\n\n' for i, r in enumerate(data.get('results', []))))" > "${GITHUB_WORKSPACE}/secrets/trufflehog-report.html"
+          fi
+        shell: bash
+        if: always()
+
       - name: Validate report
         run: |
           if [[ ! -s "${GITHUB_WORKSPACE}/reports/semgrep.sarif" ]]; then
@@ -44,15 +63,17 @@ jobs:
       - name: Convert report
         run: |
           pip install sarif-tools --quiet
-          sarif html -o semgrep-report.html  "${GITHUB_WORKSPACE}/reports/semgrep.sarif"
+          sarif html -o semgrep-report.html "${GITHUB_WORKSPACE}/reports/semgrep.sarif"
         shell: bash
         if: always()
 
-      - name: Upload report
+      - name: Upload reports
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: semgrep-report
-          path: semgrep-report.html
+          name: scan-reports
+          path: |
+            semgrep-report.html
+            secrets/trufflehog-report.html
           retention-days: 30
         if: always()
 
