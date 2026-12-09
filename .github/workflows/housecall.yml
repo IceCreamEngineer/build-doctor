@@ -41,7 +41,7 @@ jobs:
             -v "${GITHUB_WORKSPACE}:/workspace" \
             -w /workspace \
             trufflesecurity/trufflehog:latest \
-            git file:///workspace --only-verified --no-entropy --json) &> ${GITHUB_WORKSPACE}/secrets/trufflehog-results.json
+            git file:///workspace --only-verified --no-entropy --json) 2> ${GITHUB_WORKSPACE}/secrets/trufflehog-results.json
         shell: bash
 
       - name: Convert TruffleHog report to HTML
