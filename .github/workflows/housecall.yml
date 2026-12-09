@@ -37,6 +37,7 @@ jobs:
         id: secrets
         run: |
           mkdir -p "${GITHUB_WORKSPACE}/secrets"
+          docker pull trufflesecurity/trufflehog:latest
           (docker run --rm \
             -v "${GITHUB_WORKSPACE}:/workspace" \
             -w /workspace \
