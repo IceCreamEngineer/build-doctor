@@ -38,12 +38,18 @@ jobs:
         run: |
           mkdir -p "${GITHUB_WORKSPACE}/secrets"
           docker pull trufflesecurity/trufflehog:latest
-          docker run --rm \
+          (docker run --rm \
             -v "${GITHUB_WORKSPACE}:/workspace" \
             -w /workspace \
             trufflesecurity/trufflehog:latest \
-            git file:///workspace --only-verified --no-entropy --github-actions
+            git file:///workspace --only-verified --no-entropy --sarif --fail) > trufflehog.sarif
         shell: bash
+
+      - name: Upload SARIF to GitHub Code Scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@bd1677e6543e453c6fa94c1e3b3227af5a7d69d6
+        with:
+          sarif_file: trufflehog.sarif
 
       - name: Validate report
         run: |
@@ -53,10 +59,11 @@ jobs:
           fi
         shell: bash
 
-      - name: Convert report
+      - name: Convert reports
         run: |
           pip install sarif-tools --quiet
           sarif html -o semgrep-report.html "${GITHUB_WORKSPACE}/reports/semgrep.sarif"
+          sarif html -o trufflehog-report.html trufflehog.sarif
         shell: bash
         if: always()
 
@@ -66,6 +73,7 @@ jobs:
           name: scan-reports
           path: |
             semgrep-report.html
+            trufflehog.html
           retention-days: 30
         if: always()
 
