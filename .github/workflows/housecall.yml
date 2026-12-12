@@ -18,15 +18,13 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
-      - name: Setup Python
-        uses: actions/setup-python@7f4fc3e22c37d6ff65e88745f38bd3157c663f7c
-        with:
-          python-version: '3.x'
+      - name: Make reports directory
+        run: mkdir reports
+        shell: bash
 
       - name: Scan source code
         id: scan
         run: |
-          mkdir "${GITHUB_WORKSPACE}/reports"
           docker run --rm \
             -v "${GITHUB_WORKSPACE}:/src" \
             -v "${GITHUB_WORKSPACE}/reports:/reports" \
@@ -42,36 +40,27 @@ jobs:
       - name: Secret Mismanagement Detection
         id: secrets
         run: |
-          mkdir -p "${GITHUB_WORKSPACE}/secrets"
           docker pull trufflesecurity/trufflehog:latest
           (docker run --rm \
             -v "${GITHUB_WORKSPACE}:/workspace" \
             -w /workspace \
             trufflesecurity/trufflehog:latest \
-            git file:///workspace --only-verified --no-entropy --sarif --fail) > trufflehog.sarif
+            git file:///workspace --only-verified --no-entropy --sarif --fail) > reports/trufflehog.sarif
         shell: bash
 
-      - name: Upload SARIF to GitHub Code Scanning
+      - name: Upload reports to GitHub Code Scanning
         if: always()
         uses: github/codeql-action/upload-sarif@bd1677e6543e453c6fa94c1e3b3227af5a7d69d6
         with:
-          sarif_file: trufflehog.sarif
+          sarif_file: reports/
 
-      - name: Validate report
+      - name: Validate reports
         run: |
-          if [[ ! -s "${GITHUB_WORKSPACE}/reports/semgrep.sarif" ]]; then
-            echo "Error: Semgrep scan did not produce any results"
+          if [[ ! -s "reports/semgrep.sarif" || ! -s "reports/trufflehog.sarif" ]]; then
+            echo "Error: One of the expected scans did not produce any results"
             exit 1
           fi
         shell: bash
-
-      - name: Convert reports
-        run: |
-          pip install sarif-tools --quiet
-          sarif html -o semgrep-report.html "${GITHUB_WORKSPACE}/reports/semgrep.sarif"
-          sarif html -o trufflehog-report.html trufflehog.sarif
-        shell: bash
-        if: always()
 
       - name: Upload reports
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
