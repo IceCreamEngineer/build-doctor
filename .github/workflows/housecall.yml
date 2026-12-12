@@ -38,21 +38,12 @@ jobs:
         run: |
           mkdir -p "${GITHUB_WORKSPACE}/secrets"
           docker pull trufflesecurity/trufflehog:latest
-          (docker run --rm \
+          docker run --rm \
             -v "${GITHUB_WORKSPACE}:/workspace" \
             -w /workspace \
             trufflesecurity/trufflehog:latest \
-            git file:///workspace --only-verified --no-entropy --json) &> ${GITHUB_WORKSPACE}/secrets/trufflehog-results.json
+            git file:///workspace --only-verified --no-entropy --github-actions
         shell: bash
-
-      - name: Convert TruffleHog report to HTML
-        run: |
-          pip install trufflehog3 --quiet
-          if [ -f "${GITHUB_WORKSPACE}/secrets/trufflehog-results.json" ]; then
-            trufflehog3 -R $GITHUB_WORKSPACE/secrets/trufflehog-results.json --output secrets/trufflehog-report.html
-          fi
-        shell: bash
-        if: always()
 
       - name: Validate report
         run: |
@@ -75,7 +66,6 @@ jobs:
           name: scan-reports
           path: |
             semgrep-report.html
-            secrets/trufflehog-report.html
           retention-days: 30
         if: always()
 
