@@ -4,6 +4,12 @@ on:
   push:
   workflow_dispatch:
 
+
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+
 jobs:
   sca:
     name: Static Code Analysis
