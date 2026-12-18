@@ -1,9 +1,16 @@
 repos:
   - repo: local
     hooks:
+      - id: test-pre-commit
+        name: Run Bats Characterization Tests
+        entry: ./test-pre-commit.sh
+        language: system
+        pass_filenames: false
+        verbose: true
+
       - id: quality-gates
         name: Quality Gates (Tests + SCA)
-        entry: ./check-quality.sh
+        entry: ./pre-commit.sh
         language: system
         pass_filenames: false
         verbose: true

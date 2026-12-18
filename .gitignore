@@ -1,3 +1,5 @@
 .idea
 semgrep.sarif
 semgrep-report.html
+.gitattributes
+tests/workspace
